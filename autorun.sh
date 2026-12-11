@@ -102,7 +102,19 @@ sync_time()
     install_config $CONFIGPATH/ntp_srv.conf
     ntp_srv="$(cat "$CONFIGPATH/ntp_srv.conf")"
     timeout -t 30 sh -c "until ping -c1 \"$ntp_srv\" &>/dev/null; do sleep 3; done";
-    busybox ntpd -p "$ntp_srv"
+    # Step the clock once and keep ntpd's own output in the startup log (the clock starts at 1970),
+    # retrying a few times, then run ntpd in the background to keep it right.
+    i=0
+    while [ $i -lt 3 ]; do
+        echo "ntp: sync with $ntp_srv, attempt $((i+1))" >> $LOGPATH
+        if timeout -t 40 /mnt/bin/busybox ntpd -q -n -d -p "$ntp_srv" >> $LOGPATH 2>&1; then
+            echo "ntp: done, time is now $(date)" >> $LOGPATH
+            break
+        fi
+        i=$((i+1))
+        sleep 3
+    done
+    /mnt/bin/busybox ntpd -p "$ntp_srv"
 }
 
 init_crond()

@@ -5,7 +5,13 @@ WATCHDOG_PIDFILE="/var/run/v4l2rtspserver-watch.pid"
 LOGDIR="/mnt/log"
 LOGPATH="$LOGDIR/v4l2rtspserver.log"
 CONFIGPATH="/mnt/config"
-export LD_LIBRARY_PATH='/mnt/lib/:/thirdlib:/system/lib/:/usr/lib/'
+export LD_LIBRARY_PATH='/mnt/lib/:/tmp/aklib/:/thirdlib:/system/lib/:/usr/lib/'
+
+# Firmware v1.1.25 ships libakmedia.so; the video server asks for libakmedialib.so
+if [ ! -e /usr/lib/libakmedialib.so ] && [ -e /usr/lib/libakmedia.so ]; then
+    mkdir -p /tmp/aklib
+    ln -sf /usr/lib/libakmedia.so /tmp/aklib/libakmedialib.so
+fi
 
 . /mnt/scripts/common_functions.sh
 . /mnt/scripts/update_timezone.sh

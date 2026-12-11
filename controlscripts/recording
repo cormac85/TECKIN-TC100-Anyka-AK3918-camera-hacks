@@ -68,7 +68,7 @@ start()
 
     ## Watchdog
     if ! checkpid "$WATCHDOG_PIDFILE"; then
-      /mnt/scripts/service-watchdog.sh /mnt/controlscripts/recording 0 &
+      /mnt/scripts/service-watchdog.sh /mnt/controlscripts/recording 0 >/dev/null 2>&1 &
       echo "$!" > "$WATCHDOG_PIDFILE"
     fi
   fi
